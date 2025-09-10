@@ -52,6 +52,11 @@ export default function App() {
   const socketRef = useRef(null);
   const chatBottomRef = useRef(null);
   const [unreadCounts, setUnreadCounts] = useState({});
+  const selectedRef = useRef(null);
+
+  useEffect(() => {
+    selectedRef.current = selected;
+  }, [selected]);
 
   useEffect(() => {
     setBase(serverUrl);
@@ -83,6 +88,7 @@ export default function App() {
         );
       }
     });
+
     socket.on("message:deleted", ({ id }) => {
       setMessages((m) =>
         m.map((mm) =>
@@ -94,10 +100,12 @@ export default function App() {
     });
 
     socket.on("message", async (msg) => {
+      const currSelected = selectedRef.current;
       const isBetweenUs =
-        selected &&
-        ((msg.from === selected && msg.to === username) ||
-          (msg.from === username && msg.to === selected));
+        currSelected &&
+        ((msg.from === currSelected && msg.to === username) ||
+          (msg.from === username && msg.to === currSelected));
+
       try {
         const { plaintext: plain } = await decryptAndExtractAes(
           msg.ciphertext,
@@ -123,7 +131,10 @@ export default function App() {
           };
         }
 
-        if (msg.to === username && (!selected || msg.from !== selected)) {
+        if (
+          msg.to === username &&
+          (!currSelected || msg.from !== currSelected)
+        ) {
           setUnreadCounts((prev) => ({
             ...prev,
             [msg.from]: (prev[msg.from] || 0) + 1,
@@ -136,12 +147,12 @@ export default function App() {
             { ...msg, plaintext: plain, file: attach },
           ]);
 
-          if (msg.from === selected && msg.to === username) {
+          if (msg.from === currSelected && msg.to === username) {
             await api.post("/api/message/read", {
               me: username,
-              other: selected,
+              other: currSelected,
             });
-            setUnreadCounts((prev) => ({ ...prev, [selected]: 0 }));
+            setUnreadCounts((prev) => ({ ...prev, [currSelected]: 0 }));
           }
         }
       } catch {}
@@ -151,7 +162,7 @@ export default function App() {
       socket.disconnect();
       socketRef.current = null;
     };
-  }, [loggedIn, selected, serverUrl, username, myPrivateKey]);
+  }, [loggedIn, serverUrl, username, myPrivateKey]);
 
   async function handleLogin(e) {
     e.preventDefault();
