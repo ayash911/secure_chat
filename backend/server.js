@@ -105,10 +105,7 @@ app.use("/api/", authLimiter);
 const MONGODB_URI =
   process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/secure_chat";
 mongoose.connect(MONGODB_URI, {
-    useNewUrlParser: true,
-    useUnifiedTopology: true,
-    ssl: true,
-    serverSelectionTimeoutMS: 5000, // avoid long hanging
+    serverSelectionTimeoutMS: 5000, // 5s timeout
   })
 
 function publicUser(u) {
