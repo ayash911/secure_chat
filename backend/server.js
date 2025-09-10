@@ -53,7 +53,7 @@ dotenv.config();
 
 const app = express();
 const server = http.createServer(app);
-const allowedOrigins = ["http://localhost:5173", "http://172.20.10.2:5173"];
+const allowedOrigins = ["http://localhost:5173", "http://172.20.10.2:5173", "https://secure-chat-1-6p74.onrender.com"];
 
 if (process.env.CORS_ORIGIN) {
   allowedOrigins.push(
