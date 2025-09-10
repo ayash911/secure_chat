@@ -351,11 +351,17 @@ app.post("/api/message/delete", async (req, res) => {
   }
 });
 
+const disconnectTimers = new Map();
+
 io.on("connection", (socket) => {
   socket.on("auth", async ({ username }) => {
     if (!username) return;
     const user = await User.findOne({ username });
     if (!user) return;
+    if (disconnectTimers.has(username)) {
+      clearTimeout(disconnectTimers.get(username));
+      disconnectTimers.delete(username);
+    }
     user.socketId = socket.id;
     user.online = true;
     user.lastSeen = new Date();
@@ -367,15 +373,24 @@ io.on("connection", (socket) => {
     try {
       const user = await User.findOne({ socketId: socket.id });
       if (user) {
-        user.online = false;
+        const timer = setTimeout(async () => {
+          const still = await User.findOne({ username: user.username });
+          if (still && !still.socketId) {
+            still.online = false;
+            still.lastSeen = new Date();
+            await still.save();
+            await broadcastUsers();
+          }
+          disconnectTimers.delete(user.username);
+        }, 3000);
+        disconnectTimers.set(user.username, timer);
         user.socketId = null;
-        user.lastSeen = new Date();
         await user.save();
-        await broadcastUsers();
       }
     } catch {}
   });
 });
+
 
 const PORT = process.env.PORT || 3001;
 const HOST = "0.0.0.0";
