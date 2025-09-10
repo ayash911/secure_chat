@@ -8,6 +8,7 @@ export default function ChatWindow({
   onPickFile,
   onDelete,
   bottomRef,
+  busy = false,
 }) {
   const [text, setText] = useState("");
 
@@ -41,7 +42,7 @@ export default function ChatWindow({
   }
 
   return (
-    <div className="flex flex-col h-full overflow-hidden">
+    <div className="flex flex-col h-full overflow-hidden relative">
       <div className="p-4 border-b border-slate-800 shrink-0">
         <h2 className="font-semibold">Chat with {other}</h2>
       </div>
@@ -153,11 +154,25 @@ export default function ChatWindow({
           placeholder="Type a message..."
           value={text}
           onChange={(e) => setText(e.target.value)}
+          disabled={busy}
         />
-        <button className="px-4 py-2 rounded-full bg-indigo-600 text-white hover:bg-indigo-500">
+        <button
+          className="px-4 py-2 rounded-full bg-indigo-600 text-white hover:bg-indigo-500"
+          disabled={busy}
+        >
           Send
         </button>
       </form>
+      {busy && (
+        <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm grid place-items-center z-20">
+          <div className="flex items-center gap-3">
+            <span className="inline-block w-6 h-6 rounded-full border-2 border-slate-300 border-t-transparent animate-spin" />
+            <span className="text-sm text-slate-200">
+              Encrypting & sending…
+            </span>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

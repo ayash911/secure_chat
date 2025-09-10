@@ -53,6 +53,7 @@ export default function App() {
   const chatBottomRef = useRef(null);
   const [unreadCounts, setUnreadCounts] = useState({});
   const selectedRef = useRef(null);
+  const [sendingFile, setSendingFile] = useState(false);
 
   useEffect(() => {
     selectedRef.current = selected;
@@ -234,53 +235,59 @@ export default function App() {
     const recipient = users.find((u) => u.username === selected);
     if (!recipient) return alert("Recipient not found");
 
-    const b64 = await fileToBase64(file);
-    const payloadObj = {
-      type: "file",
-      name: file.name,
-      mime: file.type || "application/octet-stream",
-      size: file.size,
-      b64,
-    };
-    const recipients = [recipient.publicKey, myPublicKey].filter(Boolean);
-    const aes = await makeAesKey("aes256");
-    const ciphertext = await encryptWithAesKey(
-      JSON.stringify(payloadObj),
-      recipients,
-      aes,
-      "aes256"
-    );
+    setSendingFile(true);
+    try {
+      const b64 = await fileToBase64(file);
+      const payloadObj = {
+        type: "file",
+        name: file.name,
+        mime: file.type || "application/octet-stream",
+        size: file.size,
+        b64,
+      };
+      const recipients = [recipient.publicKey, myPublicKey].filter(Boolean);
+      const aes = await makeAesKey("aes256");
+      const ciphertext = await encryptWithAesKey(
+        JSON.stringify(payloadObj),
+        recipients,
+        aes,
+        "aes256"
+      );
 
-    const saved = await api.post("/api/message", {
-      from: username,
-      to: recipient.username,
-      ciphertext,
-      kind: "file",
-    });
-    if (!saved.ok) return alert(saved.error || "Send failed");
-
-    const blob = base64ToBlob(b64, payloadObj.mime);
-    const url = URL.createObjectURL(blob);
-
-    setMessages((m) => [
-      ...m,
-      {
-        _id: saved.message?._id,
+      const saved = await api.post("/api/message", {
         from: username,
         to: recipient.username,
-        createdAt: saved.message.createdAt,
-        read: !!saved.message.read,
+        ciphertext,
         kind: "file",
-        plaintext: JSON.stringify(payloadObj),
-        file: {
-          url,
-          name: payloadObj.name,
-          mime: payloadObj.mime,
-          size: payloadObj.size,
+      });
+      if (!saved.ok) return alert(saved.error || "Send failed");
+
+      const blob = base64ToBlob(b64, payloadObj.mime);
+      const url = URL.createObjectURL(blob);
+
+      setMessages((m) => [
+        ...m,
+        {
+          _id: saved.message?._id,
+          from: username,
+          to: recipient.username,
+          createdAt: saved.message.createdAt,
+          read: !!saved.message.read,
+          kind: "file",
+          plaintext: JSON.stringify(payloadObj),
+          file: {
+            url,
+            name: payloadObj.name,
+            mime: payloadObj.mime,
+            size: payloadObj.size,
+          },
         },
-      },
-    ]);
+      ]);
+    } finally {
+      setSendingFile(false);
+    }
   }
+
   async function deleteMessageForEveryone(id) {
     const resp = await api.post("/api/message/delete", { id, by: username });
     if (!resp.ok) return alert(resp.error || "Delete failed");
@@ -456,6 +463,7 @@ export default function App() {
                 onPickFile={pickAndSendFile}
                 onDelete={deleteMessageForEveryone}
                 bottomRef={chatBottomRef}
+                busy={sendingFile}
               />
             </main>
           </div>
