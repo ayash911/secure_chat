@@ -1,11 +1,11 @@
 # Secure Chat
-End‑to‑end encrypted chat built with React (Vite) + Node/Express + Socket.IO + MongoDB, using OpenPGP.js for the crypto.
+End‑to‑end encrypted chat built with React (Vite) + Node/Express + Socket.IO + MongoDB, using OpenPGP.js for the crypto. 
 We wrote this to keep the server blind to message content while still getting a simple, responsive UI.
 
 ---
 
 ## Why this exists
-We wanted a small, understandable codebase that shows **real E2E** without complicated key servers. 
+We wanted a small, understandable codebase that shows **real E2E** without complicated key servers.
 Keys are generated in the browser, public keys go to the server once, and every message uses a fresh AES session key that’s wrapped (with RSA) for both sender and recipient. 
 The server only sees ciphertext and routing metadata.
 
@@ -21,23 +21,23 @@ The server only sees ciphertext and routing metadata.
 
 ---
 
-## Project Files (important files)
+## Project files (important files)
 ```
 server.js      # Express API + Socket.IO + Mongoose models
 index.html     # Vite entry
 main.jsx       # React root
 App.jsx        # App shell: login, sockets, encryption hooks
-UserList.jsx   # Sidebar (stus, unread)
+UserList.jsx   # Sidebar (presence, unread)
 ChatWindow.jsx # Chat UI (send, read, delete-for-all)
 pgp.js         # Crypto helpers (OpenPGP.js)
 api.js         # Tiny fetch wrapper
-
+index.css      # Tailwind Styles
 ```
 
 ---
 
 ## Crypto flow
-This is a **hybrid PGP** design.
+This is a classic **hybrid PGP** design.
 
 1) **Keys (client‑side)**
 - On first use, the browser generates an **RSA‑3072** keypair.
@@ -72,6 +72,7 @@ This is a **hybrid PGP** design.
 
 ## Data model (MongoDB)
 ### User
+```js
 {
   username:  String (unique, index, required),
   publicKey: String (required),
@@ -83,6 +84,7 @@ This is a **hybrid PGP** design.
 }
 ```
 ### Message
+```js
 {
   from:       String (index, required),
   to:         String (index, required),
@@ -95,11 +97,12 @@ This is a **hybrid PGP** design.
   createdAt:  Date,
   updatedAt:  Date
 }
+// index: { from:1, to:1, createdAt:1 }
 ```
 
 ---
 
-## API (all JSON)
+## API
 Base URL defaults to `http://localhost:3001` (configurable with `VITE_API_URL` on the client).
 
 ### GET /api/username-available?username=<name>
@@ -167,8 +170,6 @@ Sender‑side delete for everyone.
 
 Presence lifecycle: on `auth`, mark online and broadcast `users`; on disconnect, mark offline and broadcast again.
 
----
-
 ## Local setup
 **Backend env**
 ```
@@ -179,7 +180,7 @@ PORT=3001
 
 **Run server**
 ```bash
-npm i express socket.io mongoose cors helmet dotenv express-rate-limit
+npm i
 node server.js
 ```
 
