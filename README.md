@@ -193,3 +193,9 @@ VITE_API_URL=http://localhost:3001
 npm i
 npm run dev
 ```
+##  Live Demo
+
+This project is **deployed and live**:
+
+- **Web App:** https://secure-chat-1-6p74.onrender.com/
+- **API / WebSocket:** https://secure-chat-zbb9.onrender.com
