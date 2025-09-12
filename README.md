@@ -89,7 +89,7 @@ This is a classic **hybrid PGP** design.
   from:       String (index, required),
   to:         String (index, required),
   read:       Boolean (default: false, index),
-  ciphertext: String (required),   // armored OpenPGP
+  ciphertext: String (required),   
   kind:       "text" | "file",
   deleted:    Boolean (default: false, index),
   deletedAt:  Date | null,
@@ -97,7 +97,6 @@ This is a classic **hybrid PGP** design.
   createdAt:  Date,
   updatedAt:  Date
 }
-// index: { from:1, to:1, createdAt:1 }
 ```
 
 ---
